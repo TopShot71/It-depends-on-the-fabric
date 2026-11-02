@@ -1,0 +1,9 @@
+{
+    "model_version": "1.0.0",
+    "features": 784,
+    "classes": 10,
+    "metrics": {
+        "accuracy": 0.8613,
+        "macro_f1": 0.8608
+    }
+}
