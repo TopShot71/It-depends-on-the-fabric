@@ -4,4 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .vscode/
-
+.pytest_cache/
+data/*
+!data/README.md
