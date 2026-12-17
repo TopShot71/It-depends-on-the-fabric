@@ -1,6 +1,6 @@
 {
   "model_version": "1.1.0",
-  "trained_at": "2026-12-02T14:12:48.302477+00:00",
+  "trained_at": "2026-12-17T20:11:11.705486+00:00",
   "features": 784,
   "classes": 10,
   "class_names": [
@@ -16,6 +16,7 @@
     "Ботинки"
   ],
   "threshold": 0.55,
+  "threshold_mode": "selected",
   "threshold_conditions_met": true,
   "input": {
     "shape": [
