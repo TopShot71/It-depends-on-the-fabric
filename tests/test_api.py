@@ -14,10 +14,15 @@ def client():
         yield client
 
 
-@pytest.fixture
-def examples():
-    # Читаем сохранённые примеры с ожидаемыми ответами модели.
-    return json.loads((service.ARTIFACTS / "etalon.json").read_text(encoding="utf-8"))
+@pytest.fixture(params=[("1.0.0", "releases/1.0.0"), ("1.1.0", "artifacts")])
+def release(request, monkeypatch):
+    # Загружаем выбранную версию до запуска сервиса и читаем её эталоны.
+    version, folder = request.param
+    directory = service.ARTIFACTS.parent / folder
+    monkeypatch.setattr(service, "ARTIFACTS", directory)
+    examples = json.loads((directory / "etalon.json").read_text(encoding="utf-8"))
+    with TestClient(service.app) as client:
+        yield version, client, examples
 
 
 def test_health(client):
@@ -58,8 +63,10 @@ def test_missing_pixels(client):
     assert client.post("/predict", json={}).status_code == 422
 
 
-def test_etalon_predictions(client, examples):
+def test_etalon_predictions(release):
     # Проверяем, что сервис воспроизводит пять сохранённых прогнозов.
+    version, client, examples = release
+    assert client.get('/health').json()['model_version'] == version
     assert len(examples) == 5
     for example in examples:
         response = client.post("/predict", json={"pixels": example["pixels"]})

@@ -108,7 +108,7 @@ def select_threshold(labels, probabilities, classes):
     return selected["threshold"], rows, bool(eligible)
 
 
-def train(model_version):
+def train(model_version, threshold=None, output_dir=ARTIFACTS):
     # Повторяем эксперимент практики 3 и сохраняем модель вместе с результатами оценки.
     arrays, checksums = load_data()
     images = arrays["train_images"].reshape(60000, 784)
@@ -127,9 +127,10 @@ def train(model_version):
         raise RuntimeError("Оптимизатор достиг лимита итераций. Артефакты не опубликованы")
     val_probabilities = pipeline.predict_proba(images[val_indices].astype(np.float32))
     classes = pipeline.classes_
-    threshold, threshold_rows, conditions_met = select_threshold(
-        labels[val_indices], val_probabilities, classes,
-    )
+    threshold_mode = "fixed" if threshold is not None else "selected"
+    threshold_rows = []
+    if threshold is None:
+        threshold, threshold_rows, _ = select_threshold(labels[val_indices], val_probabilities, classes)
     validation = classification_metrics(labels[val_indices], val_probabilities, classes, threshold)
     # Порог уже выбран на валидации. Теперь оцениваем модель на отдельной тестовой выборке.
     test_pixels = arrays["test_images"].reshape(10000, 784).astype(np.float32)
@@ -148,7 +149,8 @@ def train(model_version):
         "classes": 10,
         "class_names": CLASSES,
         "threshold": threshold,
-        "threshold_conditions_met": conditions_met,
+        "threshold_mode": threshold_mode,
+        "threshold_conditions_met": (validation["auto_accuracy"] or 0) >= 0.90 and validation["coverage"] >= 0.40,
         "input": {"shape": [28, 28], "pixel_range": [0, 255], "order": "row-major",
                   "normalization": "float32 / 255 inside Pipeline"},
         "data": {"name": "Fashion-MNIST", "version": "official IDX",
@@ -174,15 +176,15 @@ def train(model_version):
             "requires_review": bool(probabilities.max() < threshold),
         })
     # Сначала записываем артефакты во временную папку, затем заменяем рабочие файлы.
-    ARTIFACTS.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT) as staging:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_dir) as staging:
         staging = Path(staging)
         joblib.dump(pipeline, staging / "pipeline.pkl")
         meta["model_sha256"] = hashlib.sha256((staging / "pipeline.pkl").read_bytes()).hexdigest()
         (staging / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         (staging / "etalon.json").write_text(json.dumps(etalon, ensure_ascii=False, indent=2), encoding="utf-8")
         for name in ("pipeline.pkl", "etalon.json", "meta.json"):
-            (staging / name).replace(ARTIFACTS / name)
+            (staging / name).replace(output_dir / name)
     print(json.dumps({"threshold": threshold, "validation": validation, "test": test},
                      ensure_ascii=False, indent=2))
 
@@ -190,4 +192,9 @@ def train(model_version):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Обучение Fashion-MNIST как в практике 3")
     parser.add_argument("--model-version", default="1.1.0")
-    train(parser.parse_args().model_version)
+    parser.add_argument("--threshold", type=float, help="Фиксированный порог уверенности от 0 до 1")
+    parser.add_argument("--output-dir", type=Path, default=ARTIFACTS, help="Папка для артефактов")
+    args = parser.parse_args()
+    if args.threshold is not None and not 0 <= args.threshold <= 1:
+        parser.error("--threshold должен быть числом от 0 до 1")
+    train(args.model_version, args.threshold, args.output_dir)

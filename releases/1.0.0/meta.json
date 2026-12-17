@@ -1,0 +1,79 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-17T20:10:30.804652+00:00",
+  "features": 784,
+  "classes": 10,
+  "class_names": [
+    "Футболка/топ",
+    "Брюки",
+    "Свитер",
+    "Платье",
+    "Пальто",
+    "Сандалии",
+    "Рубашка",
+    "Кроссовки",
+    "Сумка",
+    "Ботинки"
+  ],
+  "threshold": 0.5,
+  "threshold_mode": "fixed",
+  "threshold_conditions_met": false,
+  "input": {
+    "shape": [
+      28,
+      28
+    ],
+    "pixel_range": [
+      0,
+      255
+    ],
+    "order": "row-major",
+    "normalization": "float32 / 255 inside Pipeline"
+  },
+  "data": {
+    "name": "Fashion-MNIST",
+    "version": "official IDX",
+    "source": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
+    "sha256": {
+      "train-images-idx3-ubyte.gz": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84",
+      "train-labels-idx1-ubyte.gz": "a04f17134ac03560a47e3764e11b92fc97de4d1bfaf8ba1a3aa29af54cc90845",
+      "t10k-images-idx3-ubyte.gz": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+      "t10k-labels-idx1-ubyte.gz": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5"
+    },
+    "train_size": 54000,
+    "validation_size": 6000,
+    "test_size": 10000,
+    "seed": 42,
+    "duplicates": 0,
+    "missing_values": 0
+  },
+  "metrics": {
+    "validation": {
+      "accuracy": 0.8615,
+      "macro_f1": 0.8609646977587261,
+      "coverage": 0.9413333333333334,
+      "auto_accuracy": 0.8916430594900849,
+      "automatic_count": 5648,
+      "review_count": 352
+    },
+    "test": {
+      "accuracy": 0.8414,
+      "macro_f1": 0.8405689755345142,
+      "coverage": 0.9419,
+      "auto_accuracy": 0.8687758785433698,
+      "automatic_count": 9419,
+      "review_count": 581
+    },
+    "baseline_validation": {
+      "accuracy": 0.1,
+      "macro_f1": 0.01818181818181818
+    }
+  },
+  "threshold_search": [],
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.1.3",
+    "joblib": "1.4.2"
+  },
+  "model_sha256": "20618e203ce0073fcb5e1a4fcdee278245902a672179802aedf381f47941195a"
+}
